@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prensa · Quince</title>
+<meta name="description" content="Material para prensa de Quince: nota de prensa, logotipos, icono y vídeos para descargar.">
+<link rel="icon" href="icono-quince.png">
+<!--
+  Sala de prensa de Quince (https://juegaquince.com/prensa/), petición de Miguel del 01-12-2026.
+  Página estática en public/ de la web: nota de prensa, datos clave, logos, icono y vídeos para
+  descargar. No usa la base de datos. Las capturas del iPhone se añaden cuando Miguel las mande.
+-->
+<style>
+  @font-face { font-family: Fraunces; font-weight: 800; src: url(Fraunces_800ExtraBold.ttf); }
+  @font-face { font-family: Inter; font-weight: 400; src: url(Inter_400Regular.ttf); }
+  @font-face { font-family: Inter; font-weight: 600; src: url(Inter_600SemiBold.ttf); }
+  :root { --cobalto: #1F3BFF; --rosa: #FF5FA2; --tinta: #10131A; --papel: #FFFFFF; --grisPapel: #F1F2F6; --grisTinta: #555B6B; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--papel); color: var(--tinta); font: 400 17px/1.55 Inter, system-ui, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 56px; }
+  .cabecera { text-align: center; border-top: 4px solid var(--tinta); border-bottom: 1px solid var(--tinta); padding: 18px 0 14px; position: relative; }
+  .cabecera::before { content: ''; position: absolute; left: 0; right: 0; top: 4px; border-top: 1px solid var(--tinta); }
+  .cabecera img { width: 220px; max-width: 70%; height: auto; display: block; margin: 0 auto; }
+  .franja { display: flex; justify-content: space-between; gap: 12px; font: 600 12px Inter; letter-spacing: 1.5px; text-transform: uppercase; border-bottom: 1px solid var(--tinta); padding: 8px 0; margin-bottom: 28px; }
+  h1 { font: 800 clamp(30px, 6vw, 44px)/1.1 Fraunces, serif; margin: 0 0 14px; letter-spacing: -0.5px; }
+  h2 { font: 800 26px/1.2 Fraunces, serif; border-top: 3px solid var(--tinta); padding-top: 12px; margin: 44px 0 14px; }
+  h3 { font: 600 17px Inter; margin: 22px 0 6px; }
+  p { margin: 0 0 14px; }
+  .entradilla { font-size: 19px; color: var(--grisTinta); }
+  ul { padding-left: 20px; margin: 0 0 14px; }
+  li { margin-bottom: 6px; }
+  a { color: var(--cobalto); }
+  .datos { display: grid; grid-template-columns: 1fr; gap: 0; border: 1.5px solid var(--grisPapel); border-radius: 6px; }
+  .datos div { display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--grisPapel); }
+  .datos div:last-child { border-bottom: 0; }
+  .datos dt { font-weight: 600; } .datos dd { margin: 0; }
+  @media (max-width: 520px) { .datos div { grid-template-columns: 1fr; gap: 0; } }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .pieza { border: 1.5px solid var(--grisPapel); border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .pieza .muestra { border-radius: 4px; display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 10; overflow: hidden; }
+  .pieza .muestra img { max-width: 80%; max-height: 80%; }
+  .pieza video { width: 100%; border-radius: 4px; background: var(--grisPapel); aspect-ratio: 9 / 16; object-fit: cover; }
+  .pieza b { font-weight: 600; }
+  .pieza small { color: var(--grisTinta); }
+  .descargar { margin-top: auto; display: inline-block; text-align: center; padding: 10px 14px; border: 1.5px solid var(--tinta); border-radius: 6px; color: var(--tinta); text-decoration: none; font-weight: 600; }
+  .boton { display: inline-block; padding: 14px 22px; border-radius: 6px; background: var(--cobalto); color: #fff; text-decoration: none; font-weight: 600; }
+  .contacto { background: var(--grisPapel); border-radius: 6px; padding: 18px; }
+  .pie { text-align: center; color: var(--grisTinta); font-size: 13px; margin-top: 48px; }
+</style>
+</head>
+<body>
+<main>
+  <header class="cabecera"><a href="/"><img src="logo-quince.svg" alt="Quince"></a></header>
+  <div class="franja"><span>Sala de prensa</span><span>juegaquince.com</span></div>
+
+  <h1>Quince: 15 preguntas al día, las mismas para toda España</h1>
+  <p class="entradilla">El pasatiempo del periódico convertido en app. Cada día a las 15:00 sale una nueva edición con 15 preguntas de cultura general, de la más fácil a la más difícil. Una sola partida al día, clasificación nacional y ligas mensuales entre amigos.</p>
+  <p><a class="boton" href="mailto:juegaquince@gmail.com">Escribir a prensa</a></p>
+
+  <h2>En pocas palabras</h2>
+  <dl class="datos">
+    <div><dt>Qué es</dt><dd>Juego diario de preguntas de cultura general</dd></div>
+    <div><dt>Cómo se juega</dt><dd>15 preguntas cada día a las 15:00 (hora peninsular), iguales para todos, de más fácil a más difícil. Una partida por persona y día.</dd></div>
+    <div><dt>Dónde</dt><dd>App para iPhone y iPad, y en cualquier navegador (también en Android) en <a href="https://juegaquince.com">juegaquince.com</a></dd></div>
+    <div><dt>Precio</dt><dd>Gratis. Con publicidad solo en la app, nunca en la web. No se pueden comprar ventajas.</dd></div>
+    <div><dt>Creado por</dt><dd>MLJ App Studio, Granada</dd></div>
+    <div><dt>Contacto</dt><dd><a href="mailto:juegaquince@gmail.com">juegaquince@gmail.com</a></dd></div>
+  </dl>
+
+  <h2>Cómo funciona</h2>
+  <ul>
+    <li><b>Una edición al día.</b> A las 15:00 salen 15 preguntas de historia, geografía, ciencia, deportes, arte y otros temas. Dura hasta las 15:00 del día siguiente y cada jugador la juega una sola vez.</li>
+    <li><b>Las respuestas, al final.</b> No se ve si has acertado hasta terminar las 15; entonces aparece la corrección completa.</li>
+    <li><b>Cada pregunta tiene su fuente</b> comprobable y pasa una revisión antes de publicarse.</li>
+    <li><b>Clasificación de toda España</b>, del día y de la semana, y un Salón de la fama con los mejores de cada semana.</li>
+    <li><b>Grupos de amigos</b> con enlace para compartir por WhatsApp. Cada grupo tiene su liga mensual, que empieza de cero el día 1, con un pequeño impulso semanal para quien va por detrás. Al acabar el mes llega la <b>crónica del grupo</b>: el campeón, la pregunta que falló todo el mundo, quién no ha faltado ni un día o quién es el experto en cada tema.</li>
+    <li><b>Personaje de plastilina, insignias y eventos</b> a lo largo del año, empezando por la Navidad.</li>
+  </ul>
+
+  <h2>Logotipo e icono</h2>
+  <p>En tiendas, buscadores y textos el nombre se escribe <b>Quince</b>. El logotipo se escribe «Qu1nc5», con el 1 y el 5 en rosa.</p>
+  <div class="rejilla">
+    <div class="pieza">
+      <div class="muestra" style="background:#fff;border:1px solid var(--grisPapel)"><img src="logo-quince.svg" alt="Logotipo de Quince sobre blanco"></div>
+      <b>Logotipo sobre blanco</b>
+      <a class="descargar" href="logo-quince.png" download>Descargar PNG</a>
+      <a class="descargar" href="logo-quince.svg" download>Descargar SVG</a>
+    </div>
+    <div class="pieza">
+      <div class="muestra" style="background:var(--cobalto)"><img src="logo-quince-blanco.svg" alt="Logotipo de Quince sobre cobalto"></div>
+      <b>Logotipo sobre cobalto</b>
+      <a class="descargar" href="logo-quince-cobalto.png" download>Descargar PNG</a>
+      <a class="descargar" href="logo-quince-blanco.svg" download>Descargar SVG (blanco)</a>
+    </div>
+    <div class="pieza">
+      <div class="muestra" style="background:var(--grisPapel)"><img src="icono-quince.png" alt="Icono de la app Quince" style="border-radius:22%;max-height:70%"></div>
+      <b>Icono de la app</b>
+      <small>1024 × 1024 px</small>
+      <a class="descargar" href="icono-quince.png" download>Descargar PNG</a>
+    </div>
+  </div>
+  <h3>Colores</h3>
+  <p>Cobalto #1F3BFF · Rosa #FF5FA2 · Tinta #10131A · Papel #FFFFFF. Letras: Fraunces e Inter.</p>
+
+  <h2>Vídeos</h2>
+  <p>En vertical (9:16), listos para redes o para acompañar una noticia.</p>
+  <div class="rejilla">
+    <div class="pieza">
+      <video src="01-ya-esta-en-el-quiosco.mp4" poster="01-ya-esta-en-el-quiosco.jpg" controls playsinline preload="none"></video>
+      <b>Ya está en el quiosco</b>
+      <a class="descargar" href="01-ya-esta-en-el-quiosco.mp4" download>Descargar MP4</a>
+    </div>
+    <div class="pieza">
+      <video src="02-como-se-juega.mp4" poster="02-como-se-juega.jpg" controls playsinline preload="none"></video>
+      <b>Cómo se juega</b>
+      <a class="descargar" href="02-como-se-juega.mp4" download>Descargar MP4</a>
+    </div>
+    <div class="pieza">
+      <video src="06-crea-tu-personaje.mp4" poster="06-crea-tu-personaje.jpg" controls playsinline preload="none"></video>
+      <b>Crea tu personaje</b>
+      <a class="descargar" href="06-crea-tu-personaje.mp4" download>Descargar MP4</a>
+    </div>
+  </div>
+
+  <h2>Contacto</h2>
+  <div class="contacto">
+    <p>Para entrevistas, más material o una cuenta para probar el juego, escríbenos y te contestamos lo antes posible.</p>
+    <p style="margin:0"><a href="mailto:juegaquince@gmail.com"><b>juegaquince@gmail.com</b></a> · <a href="https://juegaquince.com">juegaquince.com</a></p>
+  </div>
+
+  <p class="pie">Puedes usar este material para hablar de Quince. © MLJ App Studio</p>
+</main>
+</body>
+</html>
