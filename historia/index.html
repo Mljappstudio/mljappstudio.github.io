@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Historia de las 15:00 · Quince</title>
+<!--
+  Herramienta para la cuenta de Quince en Instagram: crea la historia diaria de las 15:00
+  («Ya está en el quiosco») con el número de edición, la fecha y una pista.
+  Se dibuja en un canvas de 1080 × 1920 y se guarda como imagen. No usa la base de datos.
+  Se publica en https://juegaquince.com/historia/ (carpeta public/ de la web).
+-->
+<style>
+  @font-face { font-family: Fraunces; font-weight: 800; src: url(Fraunces_800ExtraBold.ttf); }
+  @font-face { font-family: Inter; font-weight: 400; src: url(Inter_400Regular.ttf); }
+  @font-face { font-family: Inter; font-weight: 600; src: url(Inter_600SemiBold.ttf); }
+  :root { --cobalto: #1F3BFF; --tinta: #10131A; --papel: #FFFFFF; --grisPapel: #F1F2F6; --grisTinta: #555B6B; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--grisPapel); color: var(--tinta); font: 400 16px Inter, system-ui, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 20px 16px 40px; display: grid; gap: 24px; }
+  @media (min-width: 760px) { main { grid-template-columns: 1fr 360px; align-items: start; } }
+  h1 { font: 800 30px Fraunces, serif; margin: 0 0 4px; }
+  p { margin: 0 0 14px; color: var(--grisTinta); line-height: 1.45; }
+  label { display: block; font-weight: 600; margin: 16px 0 6px; }
+  input, textarea { width: 100%; font: 400 17px Inter, sans-serif; padding: 12px; border: 2px solid var(--tinta); border-radius: 6px; background: var(--papel); color: var(--tinta); }
+  textarea { min-height: 90px; resize: vertical; }
+  .ayuda { font-size: 14px; color: var(--grisTinta); margin-top: 6px; }
+  .boton { display: block; width: 100%; margin-top: 20px; padding: 15px; border: 0; border-radius: 6px; background: var(--cobalto); color: #fff; font: 600 18px Inter, sans-serif; text-align: center; text-decoration: none; cursor: pointer; }
+  .vista { background: var(--papel); border-radius: 6px; padding: 12px; box-shadow: 0 6px 18px rgba(16,19,26,.08); }
+  .vista img { display: block; width: 100%; height: auto; border-radius: 4px; -webkit-touch-callout: default; }
+  .pasos { margin: 14px 0 0; padding-left: 20px; color: var(--grisTinta); line-height: 1.5; }
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <h1>Historia de las 15:00</h1>
+    <p>Rellena los datos de la edición de hoy y guarda la imagen para subirla a Instagram.</p>
+
+    <label for="edicion">Número de edición</label>
+    <input id="edicion" type="number" inputmode="numeric" min="1" max="99999" value="1">
+
+    <label for="fecha">Fecha</label>
+    <input id="fecha" type="date">
+
+    <label for="pista">Pista de hoy (opcional)</label>
+    <textarea id="pista" maxlength="90" placeholder="Hoy hay una de ríos…"></textarea>
+    <div class="ayuda"><span id="cuenta">0</span> de 90 letras. Sin dar la respuesta. Si la dejas vacía, sale «15 preguntas. Las mismas para todos.»</div>
+
+    <a id="descargar" class="boton" download="quince-historia.png" href="#">Descargar imagen</a>
+    <ol class="pasos">
+      <li>En el iPad también puedes mantener el dedo sobre la imagen y tocar «Guardar en Fotos».</li>
+      <li>En Instagram, sube la imagen como historia.</li>
+      <li>Pon el sticker «Enlace» con <b>juegaquince.com</b> en el hueco blanco de abajo.</li>
+      <li>Súbela a las 15:00, cuando sale la edición.</li>
+    </ol>
+  </section>
+  <section class="vista">
+    <img id="imagen" alt="Vista previa de la historia">
+  </section>
+</main>
+<canvas id="lienzo" width="1080" height="1920" hidden></canvas>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const COBALTO = '#1F3BFF', ROSA = '#FF5FA2', TINTA = '#10131A', PAPEL = '#FFFFFF', GRIS_PAPEL = '#F1F2F6', GRIS_TINTA = '#555B6B';
+const W = 1080, H = 1920, M = 90;
+
+// Recordar el último número (solo en este navegador; si no se puede, no pasa nada).
+const leer = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+
+// Fecha de hoy en Madrid y, si se usó antes, el número siguiente al último.
+const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
+$('fecha').value = hoy;
+const ultimo = JSON.parse(leer('quince_historia') || 'null');
+if (ultimo && ultimo.edicion) {
+  const dias = Math.round((Date.parse(hoy) - Date.parse(ultimo.fecha)) / 86400000);
+  $('edicion').value = Math.max(1, ultimo.edicion + Math.max(0, dias));
+}
+
+function fechaLarga(iso) {
+  const d = new Date(iso + 'T12:00:00');
+  if (isNaN(d)) return '';
+  return new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }).format(d);
+}
+
+// Parte el texto en líneas que quepan en «ancho».
+function lineas(ctx, texto, ancho) {
+  const palabras = texto.split(/\s+/).filter(Boolean), res = [];
+  let actual = '';
+  for (const p of palabras) {
+    const prueba = actual ? actual + ' ' + p : p;
+    if (ctx.measureText(prueba).width > ancho && actual) { res.push(actual); actual = p; } else actual = prueba;
+  }
+  if (actual) res.push(actual);
+  return res;
+}
+
+// Logo «Qu1nc5»: el 1 y el 5 en rosa, más pequeños, el 5 algo más bajo.
+function logo(ctx, cx, base, tam) {
+  const trozos = [['Qu', tam, TINTA, 0], ['1', tam * 0.76, ROSA, 0], ['nc', tam, TINTA, 0], ['5', tam * 0.76, ROSA, tam * 0.14]];
+  const ancho = (t, s) => { ctx.font = `800 ${s}px Fraunces`; return ctx.measureText(t).width - (t.length > 1 ? tam * 0.03 : 0); };
+  let x = cx - trozos.reduce((a, [t, s]) => a + ancho(t, s), 0) / 2;
+  for (const [t, s, c, dy] of trozos) {
+    ctx.font = `800 ${s}px Fraunces`; ctx.fillStyle = c; ctx.textAlign = 'left';
+    if ('letterSpacing' in ctx) ctx.letterSpacing = t.length > 1 ? `${-tam * 0.03}px` : '0px';
+    ctx.fillText(t, x, base + dy);
+    x += ancho(t, s);
+  }
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+}
+
+function espaciado(ctx, px) { if ('letterSpacing' in ctx) ctx.letterSpacing = px + 'px'; }
+
+function dibujar() {
+  const ctx = $('lienzo').getContext('2d');
+  const edicion = Math.max(1, Math.min(99999, parseInt($('edicion').value, 10) || 1));
+  const fecha = fechaLarga($('fecha').value);
+  const pista = $('pista').value.trim();
+  $('cuenta').textContent = $('pista').value.length;
+
+  ctx.fillStyle = PAPEL; ctx.fillRect(0, 0, W, H);
+
+  // Toldo del quiosco: rayas blancas y rosas con festón.
+  const altoToldo = 120, n = 8, r = W / n / 2;
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(W, 0); ctx.lineTo(W, altoToldo);
+  for (let i = 0; i < n; i++) ctx.arc(W - r - i * 2 * r, altoToldo, r, 0, Math.PI, false);
+  ctx.closePath(); ctx.clip();
+  for (let i = 0; i < n; i++) { ctx.fillStyle = i % 2 ? ROSA : '#FFE3EF'; ctx.fillRect(i * W / n, 0, W / n + 1, altoToldo + r); }
+  ctx.fillStyle = 'rgba(16,19,26,.15)'; ctx.fillRect(0, 0, W, 12);
+  ctx.restore();
+
+  // Cabecera de periódico con doble línea.
+  let y = 270;
+  ctx.fillStyle = TINTA;
+  ctx.fillRect(M, y, W - 2 * M, 6); ctx.fillRect(M, y + 10, W - 2 * M, 2);
+  logo(ctx, W / 2, y + 120, 112);
+  ctx.fillStyle = TINTA;
+  ctx.fillRect(M, y + 160, W - 2 * M, 2); ctx.fillRect(M, y + 166, W - 2 * M, 6);
+  ctx.font = '600 24px Inter'; ctx.fillStyle = GRIS_TINTA; espaciado(ctx, 3);
+  ctx.textAlign = 'left'; ctx.fillText(`EDICIÓN Nº ${edicion}`, M, y + 214);
+  ctx.textAlign = 'right'; ctx.fillText(fecha.toUpperCase(), W - M, y + 214);
+  espaciado(ctx, 0);
+
+  // Antetítulo con reloj a las 15:00.
+  y = 640;
+  const rc = 30, cx = M + rc, cy = y - 10;
+  ctx.beginPath(); ctx.arc(cx, cy, rc, 0, 2 * Math.PI); ctx.fillStyle = PAPEL; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = TINTA; ctx.stroke();
+  ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 15, cy); ctx.lineWidth = 6; ctx.strokeStyle = TINTA; ctx.stroke(); // 3 en punto
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy - 22); ctx.lineWidth = 4; ctx.strokeStyle = COBALTO; ctx.stroke(); // minutos en las 12
+  ctx.beginPath(); ctx.arc(cx, cy, 4, 0, 2 * Math.PI); ctx.fillStyle = ROSA; ctx.fill();
+  ctx.font = '600 28px Inter'; ctx.fillStyle = COBALTO; ctx.textAlign = 'left'; espaciado(ctx, 5);
+  ctx.fillText('15:00 · EDICIÓN NUEVA', M + 2 * rc + 22, y);
+  espaciado(ctx, 0);
+
+  // Titular.
+  ctx.font = '800 138px Fraunces'; ctx.fillStyle = TINTA; espaciado(ctx, -4);
+  const tit = [['Ya está', TINTA], ['en el', TINTA], ['quiosco.', COBALTO]];
+  y = 800;
+  for (const [t, c] of tit) { ctx.fillStyle = c; ctx.fillText(t, M - 4, y); y += 142; }
+  espaciado(ctx, 0);
+
+  // Pista (o el lema por defecto) en un recuadro.
+  const texto = pista || '15 preguntas. Las mismas para todos.';
+  ctx.font = `600 ${pista ? 46 : 44}px Inter`;
+  const ls = lineas(ctx, texto, W - 2 * M - 80).slice(0, 3);
+  const altoCaja = 110 + ls.length * 60;
+  y = 1170;
+  ctx.fillStyle = GRIS_PAPEL; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(M, y, W - 2 * M, altoCaja, 6) : ctx.rect(M, y, W - 2 * M, altoCaja); ctx.fill();
+  ctx.fillStyle = COBALTO; ctx.fillRect(M, y, 10, altoCaja);
+  ctx.font = '600 24px Inter'; ctx.fillStyle = GRIS_TINTA; espaciado(ctx, 4);
+  ctx.fillText(pista ? 'LA PISTA DE HOY' : 'HOY EN EL QUIOSCO', M + 44, y + 58);
+  espaciado(ctx, 0);
+  ctx.font = `600 ${pista ? 46 : 44}px Inter`; ctx.fillStyle = TINTA;
+  ls.forEach((l, i) => ctx.fillText(l, M + 44, y + 122 + i * 60));
+
+  // Abajo queda hueco para el sticker de enlace; debajo, la dirección.
+  ctx.font = '600 30px Inter'; ctx.fillStyle = GRIS_TINTA; ctx.textAlign = 'center';
+  ctx.fillText('juegaquince.com · Gratis en iPhone y Android', W / 2, 1640);
+
+  const url = $('lienzo').toDataURL('image/png');
+  $('imagen').src = url;
+  $('descargar').href = url;
+  $('descargar').download = `quince-historia-edicion-${edicion}.png`;
+  guardar('quince_historia', JSON.stringify({ edicion, fecha: $('fecha').value }));
+}
+
+['edicion', 'fecha', 'pista'].forEach((id) => $(id).addEventListener('input', dibujar));
+document.fonts.load('800 40px Fraunces').then(() => Promise.all([document.fonts.load('600 20px Inter'), document.fonts.load('400 20px Inter')])).finally(dibujar);
+</script>
+</body>
+</html>
